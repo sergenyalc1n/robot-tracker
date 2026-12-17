@@ -24,7 +24,7 @@ Son komut ayrı terminalde 1 Hz WebSocket simülatörü başlatır. Dahili Demo 
 
 ## Android
 
-Hazır APK: GitHub'da **Actions → Android APK** iş akışının son çalışmasındaki `robotracker-debug-apk` dosyası. Telefona kopyala, aç, "bilinmeyen kaynaklardan yüklemeye izin ver" de. Her derleme farklı debug imzası taşıyabilir; güncellerken yüklenmezse eski sürümü kaldır.
+Hazır APK: GitHub'da **Releases → apk-latest** altındaki `robotracker-debug.apk` (her push'ta otomatik güncellenir). Telefona kopyala, aç, "bilinmeyen kaynaklardan yüklemeye izin ver" de. Her derleme farklı debug imzası taşıyabilir; güncellerken yüklenmezse eski sürümü kaldır.
 
 `android/` altında native proje hazırdır. Android Studio, JDK 21 ve Android SDK 35 gerekir.
 
