@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Robotracker · Kamera kayıt kontrolü</title>
+  <style>
+    body { max-width: 960px; margin: 32px auto; padding: 0 20px; font: 16px/1.5 system-ui, sans-serif; color: #1e293b; background: #f4f4f4; }
+    button { background: #124bf5; color: white; padding: 12px 18px; border: 0; border-radius: 10px; font: inherit; cursor: pointer; }
+    button:disabled { opacity: .5; cursor: wait; }
+    .previews { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-top: 20px; }
+    figure { margin: 0; padding: 14px; border-radius: 16px; background: white; }
+    canvas, video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #101e3b; border-radius: 8px; }
+    figcaption { margin-top: 8px; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; padding: 16px; background: white; border-radius: 12px; }
+    [data-status="pass"] { color: #116534; } [data-status="fail"] { color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <a href="/">← Robotracker</a>
+  <h1>Kamera kayıt kontrolü</h1>
+  <p>Geliştirme kontrolü: sentetik görüntü gerçek MediaRecorder ile 3 saniye kaydedilir,
+    SHA-256 özeti hesaplanır ve video tekrar oynatılır. Fiziksel kameraya erişilmez, kayıt geçmişi değiştirilmez.</p>
+  <button id="run" type="button">3 saniyelik kayıt kontrolünü başlat</button>
+  <pre id="result" role="status" aria-live="polite" data-status="idle">Hazır</pre>
+  <div class="previews">
+    <figure><canvas id="source" width="640" height="360"></canvas><figcaption>Sentetik kaynak</figcaption></figure>
+    <figure><video id="preview" muted playsinline></video><figcaption>Canlı MediaStream</figcaption></figure>
+    <figure><video id="playback" muted playsinline controls></video><figcaption>Kaydedilen videonun oynatımı</figcaption></figure>
+  </div>
+  <script type="module">
+    import { Camera } from '/src/vision/camera.ts';
+    import { digest } from '/src/storage/reports.ts';
+
+    const canvas = document.querySelector('#source');
+    const context = canvas.getContext('2d');
+    const preview = document.querySelector('#preview');
+    const playback = document.querySelector('#playback');
+    const result = document.querySelector('#result');
+    const run = document.querySelector('#run');
+    let camera = null, frame = 0, objectUrl = null;
+
+    function releaseSource() {
+      cancelAnimationFrame(frame);
+      camera?.close();
+      preview.srcObject = null;
+    }
+
+    function waitForFrame(video) {
+      return new Promise((resolve, reject) => {
+        const timeout = setTimeout(() => done(new Error('Video karesi 8 saniye içinde çözülemedi.')), 8000);
+        const loaded = () => done();
+        const failed = () => done(new Error('Kaydedilen video çözülemedi.'));
+        function done(error) {
+          clearTimeout(timeout);
+          video.removeEventListener('loadeddata', loaded);
+          video.removeEventListener('error', failed);
+          error ? reject(error) : resolve();
+        }
+        video.addEventListener('loadeddata', loaded, { once: true });
+        video.addEventListener('error', failed, { once: true });
+      });
+    }
+
+    run.addEventListener('click', async () => {
+      run.disabled = true;
+      result.dataset.status = 'running';
+      result.textContent = 'RUNNING · 3 saniyelik sentetik video kaydediliyor…';
+      releaseSource();
+      playback.pause();
+      playback.removeAttribute('src');
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      objectUrl = null;
+      try {
+        if (!canvas.captureStream || !window.MediaRecorder) throw new Error('Bu tarayıcı MediaRecorder/captureStream desteklemiyor.');
+        camera = new Camera();
+        const started = performance.now();
+        let drawnFrames = 0;
+        const draw = () => {
+          const seconds = (performance.now() - started) / 1000;
+          context.fillStyle = '#124bf5'; context.fillRect(0, 0, 640, 360);
+          context.fillStyle = '#fff'; context.font = '24px system-ui';
+          context.fillText('SENTETİK KAMERA KONTROLÜ', 30, 48);
+          context.fillText(seconds.toFixed(2) + ' s · kare ' + ++drawnFrames, 30, 320);
+          const x = 190 + Math.sin(seconds * 2) * 130;
+          [[0, '#00dcdc'], [50, '#dcdc00'], [100, '#dc00dc']].forEach(([offset, color]) => {
+            context.fillStyle = color; context.fillRect(x + offset, 130, 38, 38);
+          });
+          frame = requestAnimationFrame(draw);
+        };
+        draw();
+        camera.stream = canvas.captureStream(10);
+        preview.srcObject = camera.stream;
+        await preview.play();
+        camera.startRecording();
+        const recordStarted = performance.now();
+        await new Promise(resolve => setTimeout(resolve, 3000));
+        const blob = await camera.stopRecording();
+        const recordingMs = Math.round(performance.now() - recordStarted);
+        releaseSource();
+        const sha256 = await digest(blob);
+        if (!blob.size || !/^[a-f0-9]{64}$/.test(sha256)) throw new Error('Video veya SHA-256 özeti geçersiz.');
+        objectUrl = URL.createObjectURL(blob);
+        const decoded = waitForFrame(playback);
+        playback.src = objectUrl;
+        playback.load();
+        await decoded;
+        await playback.play();
+        result.dataset.status = 'pass';
+        result.textContent = 'PASS\n' + JSON.stringify({
+          source: 'canvas.captureStream(10)', recordingMs, drawnFrames,
+          bytes: blob.size, mimeType: blob.type, sha256,
+          decodedWidth: playback.videoWidth, decodedHeight: playback.videoHeight,
+          playbackStarted: !playback.paused, persisted: false
+        }, null, 2);
+      } catch (error) {
+        result.dataset.status = 'fail';
+        result.textContent = 'FAIL · ' + (error instanceof Error ? error.message : String(error));
+      } finally {
+        releaseSource();
+        run.disabled = false;
+      }
+    });
+    window.addEventListener('pagehide', () => {
+      releaseSource();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    });
+  </script>
+</body>
+</html>

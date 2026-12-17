@@ -1,0 +1,1 @@
+{"name": "Robotracker", "short_name": "Robotracker", "start_url": "/", "display": "standalone", "background_color": "#f3f3f3", "theme_color": "#124bf5", "icons": [{"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}]}

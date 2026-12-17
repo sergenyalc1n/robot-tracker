@@ -1,0 +1,13 @@
+import { test } from 'node:test';import assert from 'node:assert/strict';
+import { homography,project,validateCorners } from '../src/vision/geometry';
+import { markers, ColorTracker } from '../src/vision/tracker';
+import { parseTelemetry } from '../src/transport/robot';
+import { canonical,digest,verifyReport } from '../src/storage/reports';
+import type { Report } from '../src/domain/types';
+const c={corners:[{x:.1,y:.1},{x:.9,y:.2},{x:.8,y:.9},{x:.2,y:.8}],widthM:2,heightM:1,target:{x:1,y:0},dock:{x:2,y:1}};
+test('Perspektif kalibrasyonu dört köşeyi metreye dönüştürür',()=>{const h=homography(c);const expected=[{x:0,y:0},{x:2,y:0},{x:2,y:1},{x:0,y:1}];c.corners.forEach((p,i)=>{const q=project(p,h);assert.ok(Math.abs(q.x-expected[i].x)<1e-8);assert.ok(Math.abs(q.y-expected[i].y)<1e-8);});});
+test('Çapraz ve dejenere kalibrasyon reddedilir',()=>{assert.throws(()=>validateCorners([c.corners[0],c.corners[2],c.corners[1],c.corners[3]]));assert.throws(()=>homography({...c,corners:Array(4).fill({x:0,y:0})}));});
+test('Sonsuz ölçü ve görüntü dışı kalibrasyon kullanılmaz',()=>{assert.throws(()=>homography({...c,widthM:Infinity}));assert.throws(()=>homography({...c,heightM:0}));assert.throws(()=>validateCorners([{x:-.1,y:0},{x:1,y:0},{x:1,y:1},{x:0,y:1}]));assert.throws(()=>project({x:NaN,y:0},homography(c)));});
+test('Görüntüdeki üç işaret konum, yön ve kutu bilgisini üretir',()=>{const w=100,h=100,data=new Uint8ClampedArray(w*h*4);for(const [x0,y0,r,g,b] of [[60,50,0,220,220],[40,50,220,220,0],[50,50,220,0,220]])for(let y=y0;y<y0+4;y++)for(let x=x0;x<x0+4;x++)data.set([r,g,b,255],(y*w+x)*4);const m=markers(data,w,h);assert.ok(m.front&&m.rear&&m.box);const tracker=new ColorTracker({...c,corners:[{x:0,y:0},{x:1,y:0},{x:1,y:1},{x:0,y:1}],widthM:1,heightM:1},.18);const o=tracker.update(data,w,h,0);assert.ok(o?.boxPresent);assert.ok(Math.abs(o.heading)<.001);});
+test('Telemetri değerleri ve tipleri doğrulanır',()=>{assert.throws(()=>parseTelemetry({v:1,seq:0,batteryPct:200,tiltDeg:0,charging:false}));assert.throws(()=>parseTelemetry({v:1,seq:0,batteryPct:50,tiltDeg:'0',charging:false}));assert.equal(parseTelemetry({v:1,seq:0,batteryPct:50,tiltDeg:-2,charging:true},123).receivedAt,123);});
+test('Rapor değişikliği hash doğrulamasında yakalanır',async()=>{const base={id:'test',result:{verdict:'failed'}};const r={...base,hash:await digest(canonical(base))} as unknown as Report;assert.equal(await verifyReport(r),true);r.result.verdict='passed';assert.equal(await verifyReport(r),false);});

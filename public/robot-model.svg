@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="500" viewBox="0 0 700 500" fill="none">
+<style>
+ .robot-balance { transform-box: view-box; transform-origin: 350px 397px; animation: balance 4s ease-in-out infinite; }
+ .wheel-spokes { transform-box: view-box; transform-origin: 0 0; animation: wheel-balance 4s ease-in-out infinite; }
+ @keyframes balance {
+  0%, 100% { transform: translateY(0) rotate(-.8deg); }
+  50% { transform: translateY(-2px) rotate(.8deg); }
+ }
+ @keyframes wheel-balance {
+  0%, 100% { transform: rotate(-18deg); }
+  50% { transform: rotate(18deg); }
+ }
+ @media (prefers-reduced-motion: reduce) {
+  .robot-balance, .wheel-spokes { animation: none; }
+ }
+</style>
+<defs>
+ <linearGradient id="body" x1="230" y1="140" x2="455" y2="335" gradientUnits="userSpaceOnUse"><stop stop-color="#fafafa"/><stop offset=".45" stop-color="#b9bcbd"/><stop offset="1" stop-color="#747a7d"/></linearGradient>
+ <linearGradient id="side" x1="445" y1="205" x2="385" y2="342" gradientUnits="userSpaceOnUse"><stop stop-color="#8a9195"/><stop offset="1" stop-color="#42494c"/></linearGradient>
+ <linearGradient id="tire" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#555c5d"/><stop offset=".5" stop-color="#202627"/><stop offset="1" stop-color="#111617"/></linearGradient>
+ <linearGradient id="hub" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#cbd0d0"/><stop offset=".6" stop-color="#687276"/><stop offset="1" stop-color="#e2e4e3"/></linearGradient>
+ <linearGradient id="lid" x1="270" y1="100" x2="410" y2="200" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset="1" stop-color="#c5caca"/></linearGradient>
+ <filter id="shadow" x="-50%" y="-100%" width="200%" height="300%"><feGaussianBlur stdDeviation="16"/></filter>
+</defs>
+<ellipse cx="351" cy="394" rx="144" ry="23" fill="#454c4d" opacity=".17" filter="url(#shadow)"/>
+<path d="M145 390 365 279 555 366 335 478Z" stroke="#777d7c" stroke-opacity=".1"/>
+<path d="m178 407 220-111M227 430l220-111M278 454l220-111M182 371l189 88M229 347l190 88M278 322l190 88" stroke="#777d7c" stroke-opacity=".07"/>
+<!-- Rear wheel -->
+<g class="robot-balance">
+<path d="M415 252c-29 0-52 32-52 73s23 73 52 73l25-12V241Z" fill="#151c1e"/>
+<ellipse cx="441" cy="315" rx="44" ry="73" transform="rotate(13 441 315)" fill="url(#tire)" stroke="#3d4547" stroke-width="4"/>
+<ellipse cx="443" cy="315" rx="29" ry="50" transform="rotate(13 443 315)" fill="url(#hub)" stroke="#151d20" stroke-width="5"/>
+<ellipse cx="443" cy="315" rx="13" ry="26" transform="rotate(13 443 315)" fill="#404b4e"/>
+<g transform="translate(443 315) rotate(13) scale(.58 1)"><g class="wheel-spokes" stroke="#cbd1cd" stroke-width="3" stroke-linecap="round"><path d="M0-42v9M42 0h-9M0 42v-9M-42 0h9"/></g></g>
+<!-- Chassis -->
+<path d="m244 194 114-54 99 48-112 59Z" fill="#e4e7e5" stroke="#bcc2c1"/>
+<path d="m244 194 101 53 1 111-98-48Z" fill="url(#body)" stroke="#949d9d"/>
+<path d="m345 247 112-59-5 111-106 59Z" fill="url(#side)" stroke="#6c7778"/>
+<path d="m255 207 78 41v14l-78-41Z" fill="#343e40"/>
+<path d="m358 250 82-43v9l-82 43Z" fill="#3b4547"/>
+<path d="m357 279 81-43m-81 54 81-43m-81 54 81-43" stroke="#242e31" stroke-width="3"/>
+<path d="m259 277 63 32v16l-63-31Z" fill="#d3d7d5"/>
+<path d="m264 283 17 9m5 2 6 3m4 2 18 9" stroke="#586364" stroke-width="2"/>
+<circle cx="325" cy="245" r="3" fill="#ef815c"/>
+<!-- Medicine carrier and box -->
+<path d="m253 188 103-49 85 39-104 53Z" fill="#5f6a6c"/>
+<path d="m268 171 85-40 66 31-85 43Z" fill="url(#lid)" stroke="#d0d5d3"/>
+<path d="m268 171 66 34v22l-66-34Z" fill="#c1c9c7"/>
+<path d="m334 205 85-43v22l-85 43Z" fill="#939f9e"/>
+<path d="m305 161 31-15 23 11-31 15Z" fill="#e17f5c"/>
+<path d="m327 151 3 1-14 7-3-1Zm-7 1 3-1 14 7-3 1Z" fill="#fff"/>
+<!-- Sensor head -->
+<path d="m250 208-10-36 47 23 7 36Z" fill="#303b3e"/>
+<path d="m240 172 22-10 47 23-22 10Z" fill="#d7dedb"/>
+<path d="m287 195 22-10 6 35-21 11Z" fill="#8c9796"/>
+<ellipse cx="259" cy="194" rx="6" ry="8" transform="rotate(-24 259 194)" fill="#10191c" stroke="#93a1a0" stroke-width="2"/>
+<ellipse cx="279" cy="204" rx="6" ry="8" transform="rotate(-24 279 204)" fill="#10191c" stroke="#93a1a0" stroke-width="2"/>
+<!-- Front wheel -->
+<path d="M271 270c-31 0-56 34-56 76s25 76 56 76l25-13V258Z" fill="#20292b"/>
+<ellipse cx="294" cy="336" rx="47" ry="77" transform="rotate(13 294 336)" fill="url(#tire)" stroke="#3c4547" stroke-width="4"/>
+<ellipse cx="296" cy="337" rx="32" ry="54" transform="rotate(13 296 337)" fill="url(#hub)" stroke="#151e21" stroke-width="5"/>
+<ellipse cx="296" cy="337" rx="16" ry="29" transform="rotate(13 296 337)" fill="#39484b" stroke="#849392" stroke-width="2"/>
+<ellipse cx="296" cy="337" rx="5" ry="9" transform="rotate(13 296 337)" fill="#becac5"/>
+<g transform="translate(296 337) rotate(13) scale(.59 1)"><g class="wheel-spokes" stroke="#cbd1cd" stroke-width="4" stroke-linecap="round"><path d="M0-45v11M45 0H34M0 45V34M-45 0h11"/></g></g>
+<path d="m244 285-9 9m3 8-10 9m5 10-10 9m5 11-9 8m10 11-8 8m12 10-7 8" stroke="#4b5555" stroke-width="3"/>
+</g>
+</svg>
+
