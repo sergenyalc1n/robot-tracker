@@ -19,7 +19,7 @@ const {WebSocketServer}=require('ws');const assert=require('node:assert/strict')
  await page.getByRole('button',{name:'Kurulum',exact:true}).click();
  await page.locator('#endpoint').fill('ws://localhost:8767');await page.locator('#connect').click();
  await page.waitForFunction(()=>document.getElementById('telemetry-text').textContent.startsWith('Eğim: 1.2°'));
- await page.getByRole('button',{name:'Canlı izleme',exact:true}).click();
+ await page.getByRole('button',{name:'Test',exact:true}).click();
  await page.waitForFunction(()=>document.getElementById('ready-vision').textContent==='Robot görünüyor');
  console.log('ölçek rozeti:',await page.locator('#ready-calibration').innerText());
  // Yönlendirme: 400 px (işleme tuvalinde 200 px) / 4 px/cm = 50 cm → KALDI beklenir.

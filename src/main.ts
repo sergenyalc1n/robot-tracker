@@ -31,7 +31,7 @@ const video=$<HTMLVideoElement>('video'),canvas=$<HTMLCanvasElement>('overlay'),
 video.style.display='none';canvas.width=320;canvas.height=240;
 const task=()=>$<HTMLSelectElement>('task').value as Task;
 function notice(text:string,error=false){$('notice').textContent=text;$('notice').classList.toggle('error',error);}
-function showPage(name:string){document.querySelectorAll<HTMLElement>('.page').forEach(p=>p.hidden=p.id!==`page-${name}`);document.querySelectorAll<HTMLElement>('.tab').forEach(t=>{t.classList.toggle('active',t.dataset.page===name);if(t.dataset.page===name)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');});$('page-title').textContent=({monitor:'Genel bakış',setup:'Robot kurulumu',reports:'Test kayıtları'} as Record<string,string>)[name]||'Genel bakış';if(name==='reports')void refreshReports();}
+function showPage(name:string){document.querySelectorAll<HTMLElement>('.page').forEach(p=>p.hidden=p.id!==`page-${name}`);document.querySelectorAll<HTMLElement>('.tab').forEach(t=>{t.classList.toggle('active',t.dataset.page===name);if(t.dataset.page===name)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');});$('page-title').textContent=({monitor:'Genel bakış',test:'Test',setup:'Robot kurulumu',reports:'Test kayıtları'} as Record<string,string>)[name]||'Genel bakış';if(name==='reports')void refreshReports();}
 document.querySelector<HTMLAnchorElement>('.brand')!.onclick=e=>{e.preventDefault();showPage('monitor');};
 document.querySelectorAll<HTMLButtonElement>('.tab').forEach(b=>b.onclick=()=>showPage(b.dataset.page!));
 function lock(on:boolean){document.querySelectorAll<HTMLInputElement|HTMLButtonElement|HTMLSelectElement>('#page-setup input,#page-setup button,#task,.task-modes button,#quick-setup').forEach(e=>e.disabled=on);$<HTMLButtonElement>('start').disabled=on;$<HTMLButtonElement>('stop').disabled=!hakem.testAktif||finishing;}
@@ -148,7 +148,7 @@ setInterval(()=>{
   ready('ready-calibration',!!tespit&&hakem.baslatilabilir(tespit.robot,tespit.genislikPx),tespit?.genislikPx?`Ölçek: ${(tespit.genislikPx/10).toFixed(1)} px/cm`:'Ölçek: mavi işaret');
   ready('ready-session',hakem.testAktif,hakem.testAktif?'Kayıt sürüyor':'Test bekleniyor');
   document.querySelectorAll<HTMLElement>('#battery-meter i').forEach((b,i)=>b.classList.toggle('filled',live&&i/24<bat/100));
-  $('robot-battery').textContent=live&&Number.isFinite(bat)?'▰ '+bat.toFixed(0)+'%':'○ Bağlantı bekleniyor';$('overview-session').textContent=hakem.testAktif?'Kayıtta':finishing?'Kaydediliyor':'Hazır';
+  $('overview-session').textContent=hakem.testAktif?'Kayıtta':finishing?'Kaydediliyor':'Hazır';
   $('tilt-level').style.transform=`rotate(${live&&Number.isFinite(tilt)?Math.max(-60,Math.min(60,tilt)):0}deg)`;$('tilt-level').classList.toggle('live',live);
   $('link-dot').classList.toggle('live',live);$('signal-bars').classList.toggle('live',live);
   if(!hakem.testAktif&&!tespit?.robot){$('motion').textContent=camera.stream?'Robot aranıyor':'Bekleniyor';$('direction').textContent='—';}
@@ -157,7 +157,7 @@ setInterval(()=>{
 // --- KAYITLAR ---
 async function refreshReports(){try{const records=await listReports();$('count').textContent=String(records.length);const list=$('report-list');list.replaceChildren();if(!records.length){const p=document.createElement('p');p.className='empty';p.textContent='Henüz test kaydı yok. İlk testini başlat.';list.append(p);}
   for(const report of records.reverse()){const row=document.createElement('article');row.className='report-row';const label=document.createElement('div'),title=document.createElement('strong'),sub=document.createElement('p');title.textContent=`${names[report.task]} / ${report.message}`;sub.textContent=`${new Date(report.startedAt).toLocaleString('tr-TR')} · ${report.durationS.toFixed(1)} sn · ${(report.distanceCm/100).toFixed(2)} m`;label.append(title,sub);row.append(label);const actions=document.createElement('div');actions.className='row';
-    const items:[string,()=>void|Promise<void>][]=[['Detay',()=>{renderResult(report.passed,report.message,report.reportText,report.videoHash?report.id:null);showPage('monitor');$('result').scrollIntoView({behavior:'smooth'});}],['Rapor (.txt)',()=>download(new Blob([report.reportText],{type:'text/plain;charset=utf-8'}),`robot_rapor_${gorevKodu[report.task]}_${report.id}.txt`)],['Doğrula',()=>verify(report)]];
+    const items:[string,()=>void|Promise<void>][]=[['Detay',()=>{renderResult(report.passed,report.message,report.reportText,report.videoHash?report.id:null);showPage('test');$('result').scrollIntoView({behavior:'smooth'});}],['Rapor (.txt)',()=>download(new Blob([report.reportText],{type:'text/plain;charset=utf-8'}),`robot_rapor_${gorevKodu[report.task]}_${report.id}.txt`)],['Doğrula',()=>verify(report)]];
     if(report.videoHash)items.push(['Video',async()=>{const v=await getVideo(report.id);if(!v)throw new Error('Video bulunamadı.');await download(v,`robot_test_${gorevKodu[report.task]}_${report.id}.${v.type.includes('mp4')?'mp4':'webm'}`);}]);
     for(const [name,action] of items){const b=document.createElement('button');b.className='secondary small';b.textContent=name;b.onclick=safe(action);actions.append(b);}row.append(actions);list.append(row);}}
   catch(e){notice(`Kayıtlar okunamadı: ${(e as Error).message}`,true);}}
