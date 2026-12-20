@@ -499,3 +499,4 @@ nav { background: #e8e8e8; }
 .result.passed h2 { color: #0a8f3c; } .result.failed h2 { color: #c62828; }
 #page-monitor .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
 .support-grid:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
+#notice:empty { display: none; }

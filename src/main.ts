@@ -57,7 +57,7 @@ async function openCamera(){
     await camera.open(video);takipci.sifirla();tespit=null;
     canvas.width=320;canvas.height=Math.round(320*video.videoHeight/video.videoWidth);video.parentElement!.style.aspectRatio=String(video.videoWidth/video.videoHeight);
     $('camera-placeholder').hidden=true;$('source').textContent='CANLI KAMERA';
-    notice("Görevi seçip 'Testi başlat'a bas.");
+    notice('');
   }catch(e){notice(`Kamera açılamadı: ${(e as Error).message}`,true);}
   finally{openingCamera=false;lock(hakem.testAktif||finishing);}
 }
