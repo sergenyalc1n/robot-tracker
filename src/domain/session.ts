@@ -36,7 +36,7 @@ export class TestSession {
     if(this.elapsed>=r.maxTestSeconds)this.complete=true;
     if(!o||!t)return;
     if(!this.initial){this.initial=structuredClone(o);this.anchor={...o.position};}
-    if(!o.boxPresent)this.issues.add('Kutu robot üzerinde doğrulanamadı.');
+    if(!o.boxPresent)this.violation('Kutu robot üzerinde doğrulanamadı (düştü veya görünmüyor).');
     const ds=distance(o.position,this.anchor!);
     if(ds>=.01){this.path+=ds;this.anchor={...o.position};}
     if(this.previous&&o.at!==this.previous.at)this.turn+=angleDelta(o.heading,this.previous.heading);

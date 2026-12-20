@@ -1,5 +1,7 @@
 # Robotracker doğrulama kaydı — 11 Ekim 2026
 
+> **20 Aralık 2026 notu:** Uygulama içi Demo modu kaldırıldı; aşağıdaki demo kontrolleri tarihsel kayıttır. Kutu düşmesi artık KANIT YETERSİZ değil KALDI sonucu üretir.
+
 ## Son genel kontrol
 
 - `npm test`: **37/37 test geçti**. Görev kararları, ayarlar, kamera yaşam döngüsü, WebSocket, perspektif/renk takibi, IndexedDB hata yolları ve rapor hash doğrulaması kapsanıyor.

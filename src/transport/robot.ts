@@ -25,12 +25,3 @@ export class WebSocketRobot implements RobotTransport {
   }
   disconnect() { const ws=this.socket;this.socket=undefined;if(ws){ws.onopen=ws.onmessage=ws.onerror=ws.onclose=null;ws.close();} }
 }
-export class DemoRobot implements RobotTransport {
-  private timer?: ReturnType<typeof setInterval>; private seq = 0;
-  charging = false;
-  connect(onData: (d: Telemetry) => void, status: (s: string) => void) {
-    this.disconnect(); const tick = () => onData({ v:1, seq:this.seq++, batteryPct:78, tiltDeg:Math.sin(this.seq)*.7, charging:this.charging, receivedAt:performance.now() });
-    tick(); this.timer = setInterval(tick,1000); status('Demo bağlı');
-  }
-  disconnect() { clearInterval(this.timer); }
-}

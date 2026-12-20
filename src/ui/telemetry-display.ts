@@ -23,13 +23,13 @@ export class TelemetryDisplay {
   private number:SVGSVGElement;
   constructor(){this.canvas=document.getElementById('history-chart') as HTMLCanvasElement;this.number=document.getElementById('tilt-pixels') as unknown as SVGSVGElement;}
   reset(){this.history=[];this.lastTime=-1;}
-  update(telemetry:Telemetry|null,live:boolean,limit:number,demo:boolean){
+  update(telemetry:Telemetry|null,live:boolean,limit:number){
     if(live&&telemetry&&telemetry.receivedAt!==this.lastTime){this.history.push(Math.abs(telemetry.tiltDeg));this.history=this.history.slice(-42);this.lastTime=telemetry.receivedAt;}
     const reading=live&&telemetry?telemetry.tiltDeg.toFixed(1):'--';
     if(reading!==this.lastReading){this.renderNumber(reading);this.lastReading=reading;}
     const scale=Math.max(1,Math.ceil(Math.max(0,...this.history)*1.2));
     document.getElementById('chart-scale')!.textContent=`0–${scale.toFixed(0)}° · eşik ${limit}°`;
-    document.getElementById('chart-update')!.textContent=live?(demo?'Demo telemetrisi · saniyede bir güncellenir':'Robot telemetrisi · saniyede bir güncellenir'):'Güncel telemetri bekleniyor';
+    document.getElementById('chart-update')!.textContent=live?'Robot telemetrisi · saniyede bir güncellenir':'Güncel telemetri bekleniyor';
     const ctx=this.canvas.getContext('2d')!;ctx.clearRect(0,0,640,192);
     const rows=13,cols=42,pitchX=640/cols,pitchY=192/rows,size=8;
     for(let col=0;col<cols;col++){

@@ -12,7 +12,7 @@ npm ci
 npm run dev
 ```
 
-`http://localhost:5173` → **Kurulum → Demo aç**. Yönlendirme testini başlat, robot durunca bitir. 30 saniyelik denge ve şarj/bütünleşik demo da çalışır. Demo gözlemleri sentetiktir, rapora DEMO olarak yazılır; gerçek robot doğrulaması değildir.
+`http://localhost:5173` açılır. Uygulamada sentetik veri modu yoktur; test yalnız gerçek robot telemetrisi ve gerçek kamera/görüntü sunucusu verisiyle başlar. Masaüstünde denemek için aşağıdaki simülatörleri kullan (yalnız geliştirme içindir, APK'ya girmez).
 
 ```powershell
 npm test
@@ -22,7 +22,7 @@ npm run simulator
 
 `npm run vision-simulator` harici görüntü işleme sunucusunu taklit eden 10 Hz konum akışı başlatır (`ws://localhost:8766`).
 
-Son komut ayrı terminalde 1 Hz WebSocket simülatörü başlatır. Dahili Demo modundan farklı olarak yalnız telemetri üretir; kamera verisini simüle etmez.
+`npm run simulator` ayrı terminalde 1 Hz robot telemetrisi simülatörü başlatır; kamera verisini simüle etmez.
 
 ## Android
 
@@ -64,7 +64,7 @@ Görüntü işleme ayrı bir bilgisayarda yapılıyorsa **Kurulum → Takip kayn
 |---|---|
 | `src/domain/types.ts` | Ortak veri tipleri ve `RobotTransport` arayüzü |
 | `src/config.ts` | Varsayılan eşikler, ayar doğrulaması |
-| `src/transport/robot.ts` | WebSocket adaptörü, paket doğrulama, demo veri kaynağı |
+| `src/transport/robot.ts` | WebSocket adaptörü, paket doğrulama |
 | `src/transport/vision.ts` | Harici görüntü işleme sunucusu adaptörü: paket doğrulama, `Observation` üretimi |
 | `src/vision/geometry.ts` | Dört noktalı perspektif kalibrasyonu |
 | `src/vision/tracker.ts` | Renk bileşenleri, konum, yön, hız, kutu yakınlığı |
@@ -89,7 +89,7 @@ BLE desteği için transport adaptörü; ArUco/AprilTag/başka takip yöntemi i�
 | Kayıt | Başlangıç zaman damgası, yaklaşık 10 Hz gözlem günlüğü, gerçek modda video, sonuç ve eşikler |
 | Sonuç değiştirilememesi | UI'da düzenleme yok; IndexedDB `add` kullanır, hash zinciri ve video özeti tutulur |
 
-Ölçüm kanıtı eksikse **KANIT YETERSİZ** üretilir; geçer sayılmaz (puanlamada 0). Gerçek testte video kaydı başarısızsa sonuç da geçer olamaz. Simülasyon videosu üretilmez, zaman damgalı sentetik kayıt saklanır.
+Kutu robot üzerinde görülmezse (düşme) görev ihlalidir ve sonuç **KALDI** olur. Ölçüm kanıtı eksikse (takip/telemetri kesintisi) **KANIT YETERSİZ** üretilir; geçer sayılmaz (puanlamada 0). Gerçek testte video kaydı başarısızsa sonuç da geçer olamaz. 
 
 ### Danışman/ekiple doğrulanacak varsayımlar
 
@@ -103,8 +103,6 @@ BLE desteği için transport adaptörü; ArUco/AprilTag/başka takip yöntemi i�
 ## Testler
 
 `npm test`: görev motoru, erken bitiş, eski veri, kayıp kutu, yön, erken/geç şarj, eksik veriyle zaman aşımı, oran denetimi, bütünleşik aşamalar, perspektif, görüntü işaretleri ve rapor hash değişikliği.
-
-`scripts/smoke-ui.cjs`: Playwright kuruluysa geliştirme sunucusu üzerinde mobil demo → sonuç → hash → yeniden yükleme sonrası kalıcılık ve yatay taşma kontrolü. `PLAYWRIGHT_MODULE` ortam değişkeniyle mevcut Playwright paket yolu verilebilir. Ekran çıktıları `output/` altına yazılır.
 
 Geliştirme sunucusunda `/qa/camera.html`, fiziksel kamera izni istemeden sentetik görüntüyü gerçek MediaRecorder ile kaydetme/oynatma kontrolü sunar. `node qa/telemetry-server.mjs` ise `ws://127.0.0.1:8766` adresinde geçici bağlantı/kopma kontrolü sağlar; 60 saniye sonra kapanır. Bu dosyalar üretim arayüzünün parçası değildir. Güncel sonuçlar ve doğrulanamayanlar: [VALIDATION.md](docs/VALIDATION.md).
 
