@@ -34,6 +34,10 @@ export async function saveReport(report:Omit<Report,'hash'|'previousHash'|'video
   const full:Report={...base,hash:await digest(canonical(base))};
   const d=await db();await new Promise<void>((resolve,reject)=>{try{const tx=d.transaction(['reports','videos'],'readwrite');tx.oncomplete=()=>{d.close();resolve();};tx.onabort=()=>{d.close();reject(tx.error??new Error('Kayıt yazılamadı.'));};try{tx.objectStore('reports').add(full);if(video)tx.objectStore('videos').add(video,full.id);}catch(e){tx.abort();d.close();reject(e);}}catch(e){d.close();reject(e);}});return full;
 }
+/** Raporu ve videosunu tek işlemde siler. Kalan kayıtların kendi özetleri değişmez; yalnız sonraki kaydın previousHash'i artık bulunmayan bir kaydı gösterir. */
+export async function deleteReport(id:string):Promise<void>{
+  const d=await db();await new Promise<void>((resolve,reject)=>{try{const tx=d.transaction(['reports','videos'],'readwrite');tx.oncomplete=()=>{d.close();resolve();};tx.onabort=()=>{d.close();reject(tx.error??new Error('Kayıt silinemedi.'));};try{tx.objectStore('reports').delete(id);tx.objectStore('videos').delete(id);}catch(e){tx.abort();d.close();reject(e);}}catch(e){d.close();reject(e);}});
+}
 export async function verifyReport(r:Report):Promise<boolean>{const {hash,...base}=r;return hash===await digest(canonical(base));}
 export async function getVideo(id:string):Promise<Blob|null>{return (await readStore<Blob|undefined>('videos',store=>store.get(id)))??null;}
 export async function download(data:Blob,name:string):Promise<void>{

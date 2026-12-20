@@ -7,7 +7,7 @@ import { WebSocketRobot } from './transport/robot';
 import { Camera } from './vision/camera';
 import { RenkTakipci, type Kutu, type Tespit } from './evaluator/vision';
 import { Hakem, gorevKodu, imzaliRapor } from './evaluator/referee';
-import { listReports, saveReport, verifyReport, getVideo, download, digest } from './storage/reports';
+import { listReports, saveReport, verifyReport, getVideo, download, digest, deleteReport } from './storage/reports';
 
 // Görüntü işleme ve test kuralları: src/evaluator/ (cdtp-robot-visual-evaluator ile aynı).
 const $=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T;
@@ -159,7 +159,14 @@ async function refreshReports(){try{const records=await listReports();$('count')
   for(const report of records.reverse()){const row=document.createElement('article');row.className='report-row';const label=document.createElement('div'),title=document.createElement('strong'),sub=document.createElement('p');title.textContent=`${names[report.task]} / ${report.message}`;sub.textContent=`${new Date(report.startedAt).toLocaleString('tr-TR')} · ${report.durationS.toFixed(1)} sn · ${(report.distanceCm/100).toFixed(2)} m`;label.append(title,sub);row.append(label);const actions=document.createElement('div');actions.className='row';
     const items:[string,()=>void|Promise<void>][]=[['Detay',()=>{renderResult(report.passed,report.message,report.reportText,report.videoHash?report.id:null);showPage('test');$('result').scrollIntoView({behavior:'smooth'});}],['Rapor (.txt)',()=>download(new Blob([report.reportText],{type:'text/plain;charset=utf-8'}),`robot_rapor_${gorevKodu[report.task]}_${report.id}.txt`)],['Doğrula',()=>verify(report)]];
     if(report.videoHash)items.push(['Video',async()=>{const v=await getVideo(report.id);if(!v)throw new Error('Video bulunamadı.');await download(v,`robot_test_${gorevKodu[report.task]}_${report.id}.${v.type.includes('mp4')?'mp4':'webm'}`);}]);
-    for(const [name,action] of items){const b=document.createElement('button');b.className='secondary small';b.textContent=name;b.onclick=safe(action);actions.append(b);}row.append(actions);list.append(row);}}
+    for(const [name,action] of items){const b=document.createElement('button');b.className='secondary small';b.textContent=name;b.onclick=safe(action);actions.append(b);}
+    // Silme iki adımlı: önce "Sil", sonra açıkça "Evet, sil" ya da "Vazgeç".
+    const del=document.createElement('button');del.className='secondary small danger';del.textContent='Sil';
+    del.onclick=()=>{if(hakem.testAktif||finishing)return;const confirmRow=document.createElement('div');confirmRow.className='row delete-confirm';const q=document.createElement('span');q.textContent='Bu kayıt ve videosu kalıcı olarak silinsin mi?';const yes=document.createElement('button');yes.className='primary small danger';yes.textContent='Evet, sil';const no=document.createElement('button');no.className='secondary small';no.textContent='Vazgeç';
+      no.onclick=()=>{confirmRow.remove();del.hidden=false;};
+      yes.onclick=safe(async()=>{yes.disabled=no.disabled=true;try{await deleteReport(report.id);}finally{yes.disabled=no.disabled=false;}$('result').hidden=true;notice('Kayıt ve videosu silindi.');await refreshReports();});
+      confirmRow.append(q,yes,no);del.hidden=true;row.append(confirmRow);};
+    actions.append(del);row.append(actions);list.append(row);}}
   catch(e){notice(`Kayıtlar okunamadı: ${(e as Error).message}`,true);}}
 async function verify(report:Report){const intact=await verifyReport(report),govde=report.reportText.split('\n\nSHA-256 IMZA:\n')[0],imzaOK=await digest(govde)===report.signature&&imzaliRapor(govde,report.signature)===report.reportText,v=await getVideo(report.id);const videoOK=report.videoHash?!!v&&await digest(v)===report.videoHash:true;const ok=intact&&imzaOK&&videoOK;notice(ok?'Rapor, SHA-256 imzası ve video özeti tutarlı.':'Bütünlük doğrulaması başarısız.',!ok);}
 window.addEventListener('beforeunload',e=>{if(hakem.testAktif||pendingSave||finishing){e.preventDefault();e.returnValue='';}});

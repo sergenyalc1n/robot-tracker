@@ -500,3 +500,7 @@ nav { background: #e8e8e8; }
 #page-monitor .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
 .support-grid:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
 #notice:empty { display: none; }
+.report-row { flex-wrap: wrap; }
+.danger { color: #c62828; }
+button.primary.danger { background: #c62828; color: #fff; }
+.delete-confirm { width: 100%; margin-top: 8px; font-size: 12px; color: #3d485a; }

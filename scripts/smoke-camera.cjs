@@ -51,6 +51,13 @@ const {WebSocketServer}=require('ws');const assert=require('node:assert/strict')
  await page.getByRole('button',{name:'Doğrula',exact:true}).first().click();
  await page.waitForFunction(()=>document.getElementById('notice').textContent.includes('tutarlı'));
  assert.equal(await page.getByRole('button',{name:'Video',exact:true}).count(),3);
+ // Silme: iki adımlı onay, kalan kayıtlar doğrulanmaya devam eder.
+ await page.getByRole('button',{name:'Sil',exact:true}).nth(1).click();
+ await page.getByRole('button',{name:'Vazgeç',exact:true}).click();assert.equal(await page.locator('.report-row').count(),3);
+ await page.getByRole('button',{name:'Sil',exact:true}).nth(1).click();await page.getByRole('button',{name:'Evet, sil',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelectorAll('.report-row').length===2);
+ for(const i of [0,1]){await page.getByRole('button',{name:'Doğrula',exact:true}).nth(i).click();await page.waitForFunction(()=>document.getElementById('notice').textContent.includes('tutarlı'));await page.evaluate(()=>document.getElementById('notice').textContent='');}
+ assert.equal(await page.locator('#count').innerText(),'2');
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false,'Mobil yatay taşma');
  assert.deepEqual(errors,[]);console.log('PASS: sentetik kamera + gerçek WebSocket → yönlendirme KALDI, kutu düşmesi KALDI, şarj GEÇTİ, rapor imzası ve video özeti doğrulandı.');
  }finally{await browser.close();for(const s of server.clients)s.terminate();server.close();}
