@@ -10,7 +10,8 @@
     "test": "tsx --test tests/*.test.ts",
     "android:sync": "npm run build && cap sync android",
     "android:open": "cap open android",
-    "simulator": "node scripts/robot-simulator.mjs"
+    "simulator": "node scripts/robot-simulator.mjs",
+    "vision-simulator": "node scripts/vision-simulator.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.0.0",

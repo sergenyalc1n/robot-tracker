@@ -20,6 +20,8 @@ npm run build
 npm run simulator
 ```
 
+`npm run vision-simulator` harici görüntü işleme sunucusunu taklit eden 10 Hz konum akışı başlatır (`ws://localhost:8766`).
+
 Son komut ayrı terminalde 1 Hz WebSocket simülatörü başlatır. Dahili Demo modundan farklı olarak yalnız telemetri üretir; kamera verisini simüle etmez.
 
 ## Android
@@ -52,6 +54,10 @@ Tarayıcıdan telefonda kamera kullanmak için güvenilen HTTPS gerekir; bilgisa
 7. Testi başlat. Denge, şarj ve bütünleşik görev tanımlı bitişte otomatik durur. Yönlendirmede robot durunca **Testi bitir**. Manuel erken bitirme başarı koşulunu atlatmaz.
 8. Test kayıtlarından JSON ve videoyu dışa aktar. Tarayıcı/site verisinin veya uygulamanın silinmesi yerel kayıtları siler.
 
+## Harici görüntü işleme sunucusu
+
+Görüntü işleme ayrı bir bilgisayarda yapılıyorsa **Kurulum → Takip kaynağı → Harici görüntü işleme sunucusu** seç. Sunucu adresini (örn. `ws://192.168.1.20:8766`), sunucunun alan ölçülerini ve hedef/dock koordinatlarını metre olarak gir, **Görüntü sunucusuna bağlan**. Robot telemetrisi yine **Robota bağlan** ile ayrı bağlantıdan gelir. Bu modda telefon kamerası ve 6 nokta kalibrasyonu gerekmez; kamera açılırsa video kanıt olarak kaydedilir. Mesaj formatı: [PROTOCOL.md](docs/PROTOCOL.md#görüntü-işleme-sunucusu--telefon-sözleşmesi-v1).
+
 ## Mimari / değişiklik noktaları
 
 | Dosya | Sorumluluk |
@@ -59,6 +65,7 @@ Tarayıcıdan telefonda kamera kullanmak için güvenilen HTTPS gerekir; bilgisa
 | `src/domain/types.ts` | Ortak veri tipleri ve `RobotTransport` arayüzü |
 | `src/config.ts` | Varsayılan eşikler, ayar doğrulaması |
 | `src/transport/robot.ts` | WebSocket adaptörü, paket doğrulama, demo veri kaynağı |
+| `src/transport/vision.ts` | Harici görüntü işleme sunucusu adaptörü: paket doğrulama, `Observation` üretimi |
 | `src/vision/geometry.ts` | Dört noktalı perspektif kalibrasyonu |
 | `src/vision/tracker.ts` | Renk bileşenleri, konum, yön, hız, kutu yakınlığı |
 | `src/vision/camera.ts` | Kamera yaşam döngüsü ve video kaydı |
