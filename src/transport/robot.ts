@@ -3,7 +3,8 @@ import type { RobotTransport, Telemetry } from '../domain/types';
 // alanlar olduğu gibi kullanılır, JSON olmayan mesaj "Hatalı JSON" olarak gösterilir.
 export function parseTelemetry(text: string, receivedAt = performance.now()): Telemetry {
   const veri = JSON.parse(text);
-  if (typeof veri !== 'object' || veri === null) throw new Error('JSON nesnesi gerekli.');
+  // Değerlendiricide null mesajda alan okuması hata verir ("Hatalı JSON"); sayı/metin gibi diğer değerler kabul edilir, alanları boş kalır.
+  if (veri === null) throw new Error('JSON nesnesi gerekli.');
   return { seq: veri.seq, tilt: veri.tilt, chg: veri.chg, bat: veri.bat, cmd: veri.cmd, receivedAt };
 }
 export function telemetryText(veri: Telemetry) {

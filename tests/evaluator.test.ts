@@ -106,5 +106,6 @@ test('Telemetri {seq,tilt,chg,bat,cmd} biçiminde okunur ve gösterilir',()=>{
   const t=parseTelemetry('{"seq":1,"tilt":12.5,"chg":1,"bat":85,"cmd":"FWD"}',5);
   assert.deepEqual(t,{seq:1,tilt:12.5,chg:1,bat:85,cmd:'FWD',receivedAt:5});
   assert.equal(telemetryText(t),'Eğim: 12.5° | Şarj: ŞARJ OLUYOR | Pil: %85 | Komut: FWD (#1)');
-  assert.throws(()=>parseTelemetry('{bozuk'));assert.throws(()=>parseTelemetry('5'));
+  assert.throws(()=>parseTelemetry('{bozuk'));assert.throws(()=>parseTelemetry('null'));
+  assert.equal(parseTelemetry('5').chg,undefined,'değerlendirici gibi ilkel değer kabul edilir');
 });

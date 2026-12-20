@@ -15,7 +15,7 @@ export class Camera {
   async open(video:HTMLVideoElement){
     if(!navigator.mediaDevices?.getUserMedia)throw new Error('Kamera için telefonda HTTPS veya Android uygulaması gerekli.');
     this.close();const request=this.opening;
-    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false});
+    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}) // değerlendiriciyle aynı istek: çözünürlük/oran cihaz varsayılanı;
     // A late permission response must not resurrect a closed/replaced camera.
     if(request!==this.opening){stream.getTracks().forEach(t=>t.stop());throw new Error('Kamera açılışı iptal edildi.');}
     this.stream=stream;this.video=video;video.srcObject=stream;

@@ -38,7 +38,7 @@ export class Hakem {
     this.baslangicZamani = simdi; this.sonYonZamani = simdi;
     this.pikselPerCm = genislikPx / GERCEK_GENISLIK_CM;
     this.anlikMesafeCm = 0; this.maxMesafeCm = 0;
-    this.maxEgim = Math.abs(Number(sonTelemetri?.tilt) || 0);
+    this.maxEgim = Math.abs((sonTelemetri?.tilt as number) || 0);
     this.istasyonaUlasti = false;
     this.sarjDogrulandi = sonTelemetri?.chg === 1;
     this.kutuDustu = false;
