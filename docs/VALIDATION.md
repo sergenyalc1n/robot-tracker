@@ -1,5 +1,7 @@
 # Robotracker doğrulama kaydı — 11 Ekim 2026
 
+> **20 Aralık 2026, ikinci not:** Görüntü işleme, test kuralları, telemetri ve rapor formatı cdtp-robot-visual-evaluator ile birebir aynı olacak şekilde değiştirildi. Aşağıdaki kalibrasyon/renk işareti/şartname kararlarına dair kayıtlar eski sürüme aittir. Güncel otomatik testler: `npm test` ve `npm run smoke`.
+>
 > **20 Aralık 2026 notu:** Uygulama içi Demo modu kaldırıldı; aşağıdaki demo kontrolleri tarihsel kayıttır. Kutu düşmesi artık KANIT YETERSİZ değil KALDI sonucu üretir.
 
 ## Son genel kontrol

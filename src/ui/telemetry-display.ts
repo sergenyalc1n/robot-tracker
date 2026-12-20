@@ -24,8 +24,8 @@ export class TelemetryDisplay {
   constructor(){this.canvas=document.getElementById('history-chart') as HTMLCanvasElement;this.number=document.getElementById('tilt-pixels') as unknown as SVGSVGElement;}
   reset(){this.history=[];this.lastTime=-1;}
   update(telemetry:Telemetry|null,live:boolean,limit:number){
-    if(live&&telemetry&&telemetry.receivedAt!==this.lastTime){this.history.push(Math.abs(telemetry.tiltDeg));this.history=this.history.slice(-42);this.lastTime=telemetry.receivedAt;}
-    const reading=live&&telemetry?telemetry.tiltDeg.toFixed(1):'--';
+    if(live&&telemetry&&telemetry.receivedAt!==this.lastTime){this.history.push(Math.abs(Number(telemetry.tilt)));this.history=this.history.slice(-42);this.lastTime=telemetry.receivedAt;}
+    const reading=live&&telemetry?Number(telemetry.tilt).toFixed(1):'--';
     if(reading!==this.lastReading){this.renderNumber(reading);this.lastReading=reading;}
     const scale=Math.max(1,Math.ceil(Math.max(0,...this.history)*1.2));
     document.getElementById('chart-scale')!.textContent=`0–${scale.toFixed(0)}° · eşik ${limit}°`;

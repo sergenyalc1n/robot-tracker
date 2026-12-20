@@ -1,6 +1,6 @@
 # Robotracker
 
-ÇDTP Modül D için TypeScript + Capacitor tabanlı Android mobil uygulaması. Aynı arayüz masaüstü tarayıcıda geliştirilip denenir. Hesap veya bulut servisi gerekmez. İlk sürüm renkli işaretlerle görsel takip, kablosuz telemetri, dört görev profili, video kaydı ve otomatik rapor üretir.
+ÇDTP Modül D için TypeScript + Capacitor tabanlı Android mobil uygulaması. Aynı arayüz masaüstü tarayıcıda geliştirilip denenir. Hesap veya bulut servisi gerekmez. Görüntü işleme, test kuralları, telemetri formatı ve rapor formatı görüntü işleme ekibinin [cdtp-robot-visual-evaluator](https://github.com/ceydatolunay-wq/cdtp-robot-visual-evaluator) uygulamasından birebir alınmıştır (`src/evaluator/`). Bu uygulama aynı mantığı Android APK içinde, kendi arayüzü, cihazda kayıt geçmişi ve doğrudan `ws://` robot bağlantısıyla sunar.
 
 ## Çalıştırma
 
@@ -19,8 +19,6 @@ npm test
 npm run build
 npm run simulator
 ```
-
-`npm run vision-simulator` harici görüntü işleme sunucusunu taklit eden 10 Hz konum akışı başlatır (`ws://localhost:8766`).
 
 `npm run simulator` ayrı terminalde 1 Hz robot telemetrisi simülatörü başlatır; kamera verisini simüle etmez.
 
@@ -45,64 +43,45 @@ Tarayıcıdan telefonda kamera kullanmak için güvenilen HTTPS gerekir; bilgisa
 
 ## Gerçek test kurulumu
 
-1. Robot önüne camgöbeği, arkasına sarı, kutu üstüne pembe/magenta mat renk işaretleri koy. Aynı renkli arka plan nesnelerinden kaçın. İşaretler 320 px işleme görüntüsünde en az 8 piksel alan kaplamalı.
-2. Telefonu sabitle; robotun tüm hareket alanı görünür olsun. Uygulamayı test boyunca ön planda tut.
-3. Robot verisini **Kurulum → WebSocket adresi → Robota bağlan** ile aç.
-4. Kamerayı aç. Ölçüsü bilinen dikdörtgenin genişliğini/derinliğini metre olarak gir. Sırayla sol üst, sağ üst, sağ alt, sol alt, hedef ve dock merkezini görüntüde seç.
-5. Kamera ölçeğini bilinen 1 m robot hareketiyle fiziksel olarak doğrula. İşaret yüksekliği/zemin düzlemi farkı perspektif hatası üretir; mümkünse kalibrasyonu işaret düzleminde yap. Telefon konumu, çözünürlük oranı veya yönü değişirse yeniden kalibre et.
-6. Beklenen yönü seç; görev ve eşik ayarlarını testten önce kaydet. Kutunun görünür olduğunu ve telemetrinin güncel olduğunu doğrula.
-7. Testi başlat. Denge, şarj ve bütünleşik görev tanımlı bitişte otomatik durur. Yönlendirmede robot durunca **Testi bitir**. Manuel erken bitirme başarı koşulunu atlatmaz.
-8. Test kayıtlarından JSON ve videoyu dışa aktar. Tarayıcı/site verisinin veya uygulamanın silinmesi yerel kayıtları siler.
+1. Robotun üstüne **10 cm genişliğinde mavi** kağıt, ilaç kutusuna **kırmızı**, şarj istasyonuna **yeşil** mat işaret koy. Aynı renkli arka plan nesnelerinden kaçın.
+2. Telefonu sabitle; robotun tüm hareket alanı görünsün. Uygulama açılınca kamera kendiliğinden başlar (açılmazsa **Kurulum → Telefon kamerasını aç**).
+3. **Kurulum → WebSocket adresi** (varsayılan `ws://192.168.4.1:81`) **→ Robota bağlan**.
+4. Görevi seç. Mavi işaret görünürken **Testi başlat**. Ölçek o anda mavi işaretin genişliğinden alınır (1 cm = genişlik px / 10).
+5. Denge testi 30 sn sonra, kutu düşerse her test hemen kendiliğinden biter. Diğerlerinde **Bitir ve kaydet**.
+6. Sonuç kartından veya Test kayıtlarından SHA-256 imzalı `.txt` raporu ve videoyu (işaret kutuları çizilmiş görüntü, 15 fps) dışa aktar.
 
-## Harici görüntü işleme sunucusu
+## Test kuralları (cdtp-robot-visual-evaluator ile aynı)
 
-Görüntü işleme ayrı bir bilgisayarda yapılıyorsa **Kurulum → Takip kaynağı → Harici görüntü işleme sunucusu** seç. Sunucu adresini (örn. `ws://192.168.1.20:8766`), sunucunun alan ölçülerini ve hedef/dock koordinatlarını metre olarak gir, **Görüntü sunucusuna bağlan**. Robot telemetrisi yine **Robota bağlan** ile ayrı bağlantıdan gelir. Bu modda telefon kamerası ve 6 nokta kalibrasyonu gerekmez; kamera açılırsa video kanıt olarak kaydedilir. Mesaj formatı: [PROTOCOL.md](docs/PROTOCOL.md#görüntü-işleme-sunucusu--telefon-sözleşmesi-v1).
+| Test | GEÇTİ koşulu |
+|---|---|
+| Statik denge | 30 sn'de kendiliğinden biter; ≥28 sn, en büyük kayma <25 cm, kutu düşmemiş |
+| Yönlendirme | Bitişte başlangıç noktasına uzaklık 80–120 cm, kutu düşmemiş |
+| Şarj etme | Robot yeşil istasyona <25 cm yaklaşmış; telemetri bağlıysa test sırasında `chg=1` gelmiş; kutu düşmemiş |
+| Bütünleşik görev | En büyük uzaklık ≥80 cm, istasyona ulaşmış, telemetri bağlıysa `chg=1`, kutu düşmemiş |
+| Kutu düşmesi | Kutu robota göre başlangıca kıyasla >6 cm aşağı veya >12 cm yana kayarsa test anında `KALDI (İlaç Kutusu Düştü)` |
 
-## Mimari / değişiklik noktaları
+Görüntü işleme: kare 320 px genişliğe küçültülür, her piksel HSV'ye çevrilir (v<0,25 veya s<0,40 elenir). Mavi h 205–250, kırmızı h ≤10 veya ≥345, yeşil h 85–145. 10×10 px ızgarada eşik (mavi/yeşil 18, kırmızı 15 piksel) üstündeki hücrelerin sınır kutusu alınır, en az 2 hücre gerekir; kutular 0,35 katsayıyla yumuşatılır. Hareket yönü 300 ms'de bir yatay 6 px değişime göre "Sağa / İleri", "Sola / Geri" veya "Sabit" olarak gösterilir.
+
+## Mimari
 
 | Dosya | Sorumluluk |
 |---|---|
-| `src/domain/types.ts` | Ortak veri tipleri ve `RobotTransport` arayüzü |
-| `src/config.ts` | Varsayılan eşikler, ayar doğrulaması |
-| `src/transport/robot.ts` | WebSocket adaptörü, paket doğrulama |
-| `src/transport/vision.ts` | Harici görüntü işleme sunucusu adaptörü: paket doğrulama, `Observation` üretimi |
-| `src/vision/geometry.ts` | Dört noktalı perspektif kalibrasyonu |
-| `src/vision/tracker.ts` | Renk bileşenleri, konum, yön, hız, kutu yakınlığı |
+| `src/evaluator/vision.ts` | HSV renk takibi, ızgara, yumuşatma (değerlendiriciden) |
+| `src/evaluator/referee.ts` | Test kuralları, kutu düşmesi, .txt rapor gövdesi (değerlendiriciden) |
+| `src/transport/robot.ts` | `{seq,tilt,chg,bat,cmd}` telemetri WebSocket istemcisi |
 | `src/vision/camera.ts` | Kamera yaşam döngüsü ve video kaydı |
-| `src/domain/session.ts` | UI'dan bağımsız görev durum makinesi ve kararlar |
-| `src/storage/reports.ts` | IndexedDB eklemeli kayıt, SHA-256, video, dışa aktarım |
+| `src/storage/reports.ts` | IndexedDB eklemeli kayıt, SHA-256 zinciri, video, dışa aktarım |
 | `src/main.ts` | Ekranlar ve bileşenlerin bağlanması |
 
-BLE desteği için transport adaptörü; ArUco/AprilTag/başka takip yöntemi için `Observation` üreten tracker eklenir. Ekran/değerlendirme kodunun yeniden yazılması gerekmez. İlk sürümde görüntü eşikleri `classify()` içindedir. Görev eşikleri Kurulum ekranındaki JSON üzerinden hızlıca düzenlenir; test başladığında ayarlar rapora kopyalanıp kilitlenir.
+Değerlendiricide olmayan, bu uygulamaya özgü kısımlar yalnızca arayüz, cihazda kayıt geçmişi (her rapor ve videonun SHA-256 özeti, önceki kaydın özetiyle zincir) ve Android paylaşım ekranıyla dışa aktarımdır. Ölçüm ve karar mantığına dokunmazlar.
 
-## Kapsam ve kabul durumu
-
-| İster | Uygulama |
-|---|---|
-| Şarj/eğim 1 Hz, >2 s kopma kontrolü | Canlı telemetri, paket doğrulama, veri tazeliği ve test boyunca kesinti denetimi |
-| Kamera hareket/yön | Üç renk işareti, ön/arka yön referansı, hareket/dönüş/denge/toparlanma etiketleri |
-| Mesafe | Kalibre edilmiş perspektif düzleminde metre ölçümü; 1 cm birikim eşiği |
-| Denge | 30 s kesintisiz gözlem; önerilen eğim/hız eşikleri |
-| Yönlendirme | İleri/geri 0,8–1,2 m, doğru yön ve sonunda duruş |
-| Şarj | Görüntüde dock'a yerleşme, eğim sınırı ve güncel pil/CHG verisi; yeni şarj geçişi ≤5 s |
-| Bütünleşik | Başlangıç 5 s, hedefe taşıma/dönüş, hedefte 5 s, dock ve şarj |
-| Kayıt | Başlangıç zaman damgası, yaklaşık 10 Hz gözlem günlüğü, gerçek modda video, sonuç ve eşikler |
-| Sonuç değiştirilememesi | UI'da düzenleme yok; IndexedDB `add` kullanır, hash zinciri ve video özeti tutulur |
-
-Kutu robot üzerinde görülmezse (düşme) görev ihlalidir ve sonuç **KALDI** olur. Ölçüm kanıtı eksikse (takip/telemetri kesintisi) **KANIT YETERSİZ** üretilir; geçer sayılmaz (puanlamada 0). Gerçek testte video kaydı başarısızsa sonuç da geçer olamaz. 
-
-### Danışman/ekiple doğrulanacak varsayımlar
-
-- Mobil şartnamede yönlendirme 0,8–1,2 m; eldiven Ö2 testinde 0,5 m/90° yazıyor. İleri/geri varsayılanı mobil ölçüte göre ayarlandı. Ö2 dönüş seçeneği 90° ±15° ayrı profildir; ±15° şartname kararı değil ilk uygulama toleransıdır.
-- Statik denge için 8° eğim, 0,035 m/s hız, dock için 45° eğim, 0,7 s takip kesintisi, 0,9 Hz alıcı toleransı, bütünleşik dönüş için 60° ve hedef/dock yarıçapları uygulama varsayımlarıdır. Kuralları gerçek robot/kamera ölçümüyle ayarla. Gönderici yine 1 Hz üretmelidir.
-- Renkli kutu işaretinin robot merkezine yakınlığı kutu kanıtı olarak kullanılıyor. 2B görüntüde yan yana duran/düşmüş kutu bazı açılarda ayırt edilemeyebilir. Bu durumda daha iyi kamera açısı veya farklı tracker/ek yük sensörü gerekir. Fiziksel teması, eldivenden komutun gerçekten geldiğini ve otonom sürüşü yalnız bu telemetriyle kanıtlamıyoruz; bunlar diğer modüllerin/jürinin doğrulamasıdır.
-- Dock konumu/eğim/pil bilgisi şarj bağlamını verir; asıl şarj sinyali gerçek devrenin `charging` alanıdır. Pil yüzdesinin 5 saniyede artmasını şart koşmak doğru olmadığı için böyle bir koşul yoktur.
-- Monoton saat kullanılır; ±2 s zaman ve 0,8–1,2 m mesafe kabulü fiziksel kronometre/ölçüm ile karşılaştırılmalıdır. Yazılım testi bu fiziksel doğruluğu kanıtlamaz.
-- Yerel hash kazara değişikliği saptar; cihazın tamamını kontrol eden biri JSON'u ve hash'i birlikte yeniden üretebilir. Mutlak kurcalama direnci için dışarı aktarılan hash'in danışman/sunucu gibi bağımsız noktada mühürlenmesi gerekir. Zincirdeki `previousHash` dış denetim için rapora eklenir; mevcut UI tek rapor+video özetini doğrular.
+Kaynak: `src/evaluator/` dosyaları ceydatolunay-wq/cdtp-robot-visual-evaluator `vision.js` dosyasının TypeScript'e çevrilmiş halidir. O depoda lisans dosyası yoktur; kod ekip içi kullanım için yazarının bilgisiyle alınmalıdır.
 
 ## Testler
 
-`npm test`: görev motoru, erken bitiş, eski veri, kayıp kutu, yön, erken/geç şarj, eksik veriyle zaman aşımı, oran denetimi, bütünleşik aşamalar, perspektif, görüntü işaretleri ve rapor hash değişikliği.
+`npm test`: HSV renk sınıfları, ızgara/yumuşatma, renk takibi, dört testin geçme/kalma kuralları, kutu düşmesi, hareket yönü, rapor formatı, telemetri formatı, kamera kaydı ve IndexedDB hata yolları.
+
+`npm run smoke` (önce `npm run dev`): sentetik kamera görüntüsü + gerçek WebSocket ile tarayıcıda yönlendirme, kutu düşmesi ve şarj testlerini uçtan uca çalıştırır.
 
 Geliştirme sunucusunda `/qa/camera.html`, fiziksel kamera izni istemeden sentetik görüntüyü gerçek MediaRecorder ile kaydetme/oynatma kontrolü sunar. `node qa/telemetry-server.mjs` ise `ws://127.0.0.1:8766` adresinde geçici bağlantı/kopma kontrolü sağlar; 60 saniye sonra kapanır. Bu dosyalar üretim arayüzünün parçası değildir. Güncel sonuçlar ve doğrulanamayanlar: [VALIDATION.md](docs/VALIDATION.md).
 

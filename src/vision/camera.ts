@@ -23,11 +23,12 @@ export class Camera {
     catch(e){if(request===this.opening)this.close();throw e;}
   }
 
-  startRecording(){
+  /** source: kaydedilecek akış. Varsayılan kamera; değerlendirici gibi işlenmiş tuval (canvas.captureStream) de verilebilir. */
+  startRecording(source:MediaStream|null=this.stream){
     if(this.recording)throw new Error('Önce önceki kamera kaydını tamamla.');
-    if(!this.stream||typeof MediaRecorder==='undefined'||!this.stream.getVideoTracks().some(t=>t.readyState==='live'))throw new Error('Bu cihazda etkin kamera kaydı desteklenmiyor.');
+    if(!this.stream||!source||typeof MediaRecorder==='undefined'||!source.getVideoTracks().some(t=>t.readyState==='live'))throw new Error('Bu cihazda etkin kamera kaydı desteklenmiyor.');
     const mime=['video/webm;codecs=vp8','video/webm','video/mp4'].find(m=>MediaRecorder.isTypeSupported(m));
-    const recorder=new MediaRecorder(this.stream,mime?{mimeType:mime}:undefined);
+    const recorder=new MediaRecorder(source,mime?{mimeType:mime}:undefined);
     let finished!:()=>void;
     const recording:Recording={recorder,chunks:[],error:null,stopped:new Promise(resolve=>finished=resolve),stopRequested:false};
     recorder.ondataavailable=e=>{if(e.data.size)recording.chunks.push(e.data);};

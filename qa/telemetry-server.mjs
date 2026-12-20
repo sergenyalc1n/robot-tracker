@@ -15,7 +15,7 @@ server.on('connection', socket => {
   let seq = 0;
   const send = () => {
     if (socket.readyState !== WebSocket.OPEN) return;
-    socket.send(JSON.stringify({ v: 1, seq: seq++, batteryPct: 64, tiltDeg: 2.5, charging: false }));
+    socket.send(JSON.stringify({ seq: ++seq, tilt: 2.5, chg: 0, bat: 64, cmd: 'STOP' }));
   };
   send();
   const interval = setInterval(() => {

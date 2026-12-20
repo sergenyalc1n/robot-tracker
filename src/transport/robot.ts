@@ -1,27 +1,33 @@
 import type { RobotTransport, Telemetry } from '../domain/types';
-export function parseTelemetry(raw: unknown, receivedAt = performance.now()): Telemetry {
-  if (typeof raw !== 'object' || raw === null) throw new Error('JSON nesnesi gerekli.');
-  const p = raw as Record<string, unknown>;
-  if (p.v !== 1 || !Number.isSafeInteger(p.seq) || (p.seq as number) < 0 || typeof p.charging !== 'boolean' || typeof p.batteryPct !== 'number' || !Number.isFinite(p.batteryPct) || p.batteryPct < 0 || p.batteryPct > 100 || typeof p.tiltDeg !== 'number' || !Number.isFinite(p.tiltDeg) || Math.abs(p.tiltDeg) > 180) throw new Error('Telemetri şeması geçersiz.');
-  return { v: 1, seq: p.seq as number, batteryPct: p.batteryPct, tiltDeg: p.tiltDeg, charging: p.charging, receivedAt };
+// Alım davranışı cdtp-robot-visual-evaluator ile aynıdır: her JSON mesajı son telemetri olur;
+// alanlar olduğu gibi kullanılır, JSON olmayan mesaj "Hatalı JSON" olarak gösterilir.
+export function parseTelemetry(text: string, receivedAt = performance.now()): Telemetry {
+  const veri = JSON.parse(text);
+  if (typeof veri !== 'object' || veri === null) throw new Error('JSON nesnesi gerekli.');
+  return { seq: veri.seq, tilt: veri.tilt, chg: veri.chg, bat: veri.bat, cmd: veri.cmd, receivedAt };
+}
+export function telemetryText(veri: Telemetry) {
+  const sarjYazi = veri.chg === 1 ? 'ŞARJ OLUYOR' : 'Hayır';
+  return `Eğim: ${veri.tilt}° | Şarj: ${sarjYazi} | Pil: %${veri.bat} | Komut: ${veri.cmd} (#${veri.seq})`;
 }
 export class WebSocketRobot implements RobotTransport {
   private socket?: WebSocket;
+  connected = false;
   constructor(private endpoint: string) {}
-  connect(onData: (d: Telemetry) => void, status: (s: string) => void) {
-    this.disconnect(); let seq = -1;
-    const ws = this.socket = new WebSocket(this.endpoint);
-    status('Bağlanıyor');
-    ws.onopen = () => { if(this.socket===ws)status('Bağlı · veri bekleniyor'); };
+  connect(onData: (d: Telemetry) => void, status: (s: string, connected: boolean) => void) {
+    this.disconnect();
+    let ws: WebSocket;
+    status(`Bağlanılıyor: ${this.endpoint}`, false);
+    try { ws = this.socket = new WebSocket(this.endpoint); }
+    catch (err) { status(`WebSocket engellendi: ${(err as Error).message}`, false); return; }
+    ws.onopen = () => { if (this.socket !== ws) return; this.connected = true; status('Bağlandı (Veri bekleniyor...)', true); };
     ws.onmessage = e => {
-      if(this.socket!==ws)return;
-      let data:Telemetry;
-      try { if(typeof e.data!=='string')throw new Error('JSON text mesajı gerekli.'); data = parseTelemetry(JSON.parse(e.data)); if (data.seq <= seq) throw new Error('Tekrarlanan veya sırası bozuk paket.'); }
-      catch (e) { status(`Paket reddedildi: ${(e as Error).message}`); return; }
-      seq=data.seq;onData(data);status('Bağlı');
+      if (this.socket !== ws) return;
+      try { const veri = parseTelemetry(String(e.data)); onData(veri); status(telemetryText(veri), this.connected); }
+      catch { status(`Hatalı JSON: ${e.data}`, this.connected); }
     };
-    ws.onerror = () => { if(this.socket===ws)status('Bağlantı hatası'); };
-    ws.onclose = () => { if(this.socket===ws){this.socket=undefined;status('Bağlantı kapandı');} };
+    ws.onerror = () => { if (this.socket !== ws) return; this.connected = false; status('Bağlantı hatası (yanlış IP/Port)', false); };
+    ws.onclose = () => { if (this.socket !== ws) return; this.connected = false; this.socket = undefined; status('Bağlantı kapandı', false); };
   }
-  disconnect() { const ws=this.socket;this.socket=undefined;if(ws){ws.onopen=ws.onmessage=ws.onerror=ws.onclose=null;ws.close();} }
+  disconnect() { const ws = this.socket; this.socket = undefined; this.connected = false; if (ws) { ws.onopen = ws.onmessage = ws.onerror = ws.onclose = null; ws.close(); } }
 }

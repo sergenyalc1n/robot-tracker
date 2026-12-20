@@ -11,7 +11,7 @@
     "android:sync": "npm run build && cap sync android",
     "android:open": "cap open android",
     "simulator": "node scripts/robot-simulator.mjs",
-    "vision-simulator": "node scripts/vision-simulator.mjs"
+    "smoke": "node scripts/smoke-camera.cjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.0.0",
