@@ -1,6 +1,7 @@
 import './style.css';
 import { appShell } from './ui/shell';
 import { TelemetryDisplay } from './ui/telemetry-display';
+import { DriveDisplay } from './ui/drive-display';
 import { loadSettings, validateSettings } from './config';
 import type { Settings, Task, Telemetry, Report } from './domain/types';
 import { WebSocketRobot } from './transport/robot';
@@ -26,12 +27,12 @@ let pendingSave:{report:Parameters<typeof saveReport>[0];video:Blob|null}|null=n
 let tespit:Tespit|null=null;
 const hakem=new Hakem(),takipci=new RenkTakipci(),camera=new Camera();
 document.querySelector('#app')!.innerHTML=appShell;
-const telemetryDisplay=new TelemetryDisplay();
+const telemetryDisplay=new TelemetryDisplay(),driveDisplay=new DriveDisplay();
 const video=$<HTMLVideoElement>('video'),canvas=$<HTMLCanvasElement>('overlay'),ctx=canvas.getContext('2d',{willReadFrequently:true})!;
 video.style.display='none';canvas.width=320;canvas.height=240;
 const task=()=>$<HTMLSelectElement>('task').value as Task;
 function notice(text:string,error=false){$('notice').textContent=text;$('notice').classList.toggle('error',error);}
-function showPage(name:string){document.querySelectorAll<HTMLElement>('.page').forEach(p=>p.hidden=p.id!==`page-${name}`);document.querySelectorAll<HTMLElement>('.tab').forEach(t=>{t.classList.toggle('active',t.dataset.page===name);if(t.dataset.page===name)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');});$('page-title').textContent=({monitor:'Genel bakış',test:'Test',setup:'Robot kurulumu',reports:'Test kayıtları'} as Record<string,string>)[name]||'Genel bakış';if(name==='reports')void refreshReports();}
+function showPage(name:string){document.querySelectorAll<HTMLElement>('.page').forEach(p=>p.hidden=p.id!==`page-${name}`);document.querySelectorAll<HTMLElement>('.tab').forEach(t=>{t.classList.toggle('active',t.dataset.page===name);if(t.dataset.page===name)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current');});$('page-title').textContent=({monitor:'Genel bakış',drive:'Sürüş',test:'Test',setup:'Robot kurulumu',reports:'Test kayıtları'} as Record<string,string>)[name]||'Genel bakış';if(name==='reports')void refreshReports();}
 document.querySelector<HTMLAnchorElement>('.brand')!.onclick=e=>{e.preventDefault();showPage('monitor');};
 document.querySelectorAll<HTMLButtonElement>('.tab').forEach(b=>b.onclick=()=>showPage(b.dataset.page!));
 function lock(on:boolean){document.querySelectorAll<HTMLInputElement|HTMLButtonElement|HTMLSelectElement>('#page-setup input,#page-setup button,#task,.task-modes button,#quick-setup').forEach(e=>e.disabled=on);$<HTMLButtonElement>('start').disabled=on;$<HTMLButtonElement>('stop').disabled=!hakem.testAktif||finishing;}
@@ -141,7 +142,7 @@ setInterval(()=>{
   $('battery').textContent=live&&Number.isFinite(bat)?`${bat.toFixed(0)} %`:'—';$('tilt').textContent=live&&Number.isFinite(tilt)?`${tilt.toFixed(1)}°`:'—';
   $('charging').textContent=!live?'Güncel veri yok':sonTelemetri.chg===1?'Şarj oluyor':'Şarj olmuyor';
   $('freshness').textContent=Number.isFinite(age)?`${age.toFixed(1)} s`:'—';$('fresh-label').textContent=!live?'Bağlantı / veri kesintisi':'Hedef: 1 Hz telemetri';
-  telemetryDisplay.update(live&&Number.isFinite(tilt)?sonTelemetri:null,live,8);
+  telemetryDisplay.update(live&&Number.isFinite(tilt)?sonTelemetri:null,live,8);driveDisplay.update(live?sonTelemetri:null);
   const ready=(id:string,ok:boolean,text:string)=>{const el=$(id);el.textContent=text;el.classList.toggle('ready',ok);};
   ready('ready-link',live,live?'Telemetri hazır':'Telemetri bekleniyor');
   ready('ready-vision',!!tespit?.robot,tespit?.robot?'Robot görünüyor':'Mavi işaret aranıyor');

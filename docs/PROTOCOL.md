@@ -14,7 +14,21 @@ Telefon WebSocket istemcisidir, robot (ESP32 erişim noktası vb.) sunucudur. Va
 | `tilt` | Robot gövde eğimi, derece |
 | `chg` | `1` = şarj oluyor, `0` = şarj olmuyor. Şarj testinde test sırasında en az bir kez `chg:1` gelmesi gerekir |
 | `bat` | Pil yüzdesi |
-| `cmd` | Robotun o an uyguladığı komut (ör. `FWD`), yalnız gösterilir |
+| `cmd` | Robotun o an uyguladığı eldiven komutu, yalnız gösterilir (aşağıdaki tablo) |
+
+### `cmd` değerleri
+
+Kısa ad veya yönetim planı 3.1.3'teki komut kimliği gönderilebilir (`"FWD"`, `1` ve `"1"` aynıdır).
+
+| Kimlik | Ad | Komut | Sürüş ekranındaki el işareti |
+|---|---|---|---|
+| 0 | `STOP` | Dur | El düz |
+| 1 | `FWD` | İleri | El öne eğik |
+| 2 | `BWD` | Geri | El geriye eğik |
+| 3 | `RIGHT` | Sağa dön | El sağa yatık |
+| 4 | `LEFT` | Sola dön | El sola yatık |
+
+Planda komutların elin pitch/roll açısından üretildiği yazar, ancak hangi eğimin hangi komut olduğu yazmaz. El işareti sütunu varsayımdır; eldiven ekibi doğrulamalıdır. Başka bir değer gelirse ekranda "Komut tanınmadı" yazar. Telemetri 1 Hz olduğundan ekran komutu en fazla yaklaşık 1 sn gecikmeyle gösterir.
 
 Alım davranışı da değerlendiriciyle aynıdır: her geçerli JSON mesajı son telemetri olur, alanlar doğrulanmadan kullanılır. JSON olmayan mesaj "Hatalı JSON" olarak gösterilir ve yok sayılır. Test sırasında en büyük `|tilt|` rapora yazılır. Telefon robota komut göndermez.
 

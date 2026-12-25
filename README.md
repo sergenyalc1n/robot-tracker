@@ -71,6 +71,7 @@ Görüntü işleme: kare 320 px genişliğe küçültülür, her piksel HSV'ye �
 | `src/transport/robot.ts` | `{seq,tilt,chg,bat,cmd}` telemetri WebSocket istemcisi |
 | `src/vision/camera.ts` | Kamera yaşam döngüsü ve video kaydı |
 | `src/storage/reports.ts` | IndexedDB eklemeli kayıt, SHA-256 zinciri, video, dışa aktarım |
+| `src/domain/command.ts`, `src/ui/drive-display.ts` | `cmd` alanının çözülmesi ve Sürüş ekranındaki eldiven işaretleri |
 | `src/main.ts` | Ekranlar ve bileşenlerin bağlanması |
 
 Değerlendiricide olmayan, bu uygulamaya özgü kısımlar yalnızca arayüz, cihazda kayıt geçmişi (her rapor ve videonun SHA-256 özeti, önceki kaydın özetiyle zincir) ve Android paylaşım ekranıyla dışa aktarımdır. Ölçüm ve karar mantığına dokunmazlar.
@@ -79,7 +80,7 @@ Kaynak: `src/evaluator/` dosyaları ceydatolunay-wq/cdtp-robot-visual-evaluator 
 
 ## Testler
 
-`npm test`: HSV renk sınıfları, ızgara/yumuşatma, renk takibi, dört testin geçme/kalma kuralları, kutu düşmesi, hareket yönü, rapor formatı, telemetri formatı, kamera kaydı ve IndexedDB hata yolları.
+`npm test`: eldiven komutu çözümü, HSV renk sınıfları, ızgara/yumuşatma, renk takibi, dört testin geçme/kalma kuralları, kutu düşmesi, hareket yönü, rapor formatı, telemetri formatı, kamera kaydı ve IndexedDB hata yolları.
 
 `npm run smoke` (önce `npm run dev`): sentetik kamera görüntüsü + gerçek WebSocket ile tarayıcıda yönlendirme, kutu düşmesi ve şarj testlerini uçtan uca çalıştırır.
 
